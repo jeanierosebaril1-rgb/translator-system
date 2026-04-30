@@ -1,0 +1,14 @@
+C:\langsystem\csharp\langsystem\bin\Debug\net10.0\langsystem.exe
+C:\langsystem\csharp\langsystem\bin\Debug\net10.0\langsystem.deps.json
+C:\langsystem\csharp\langsystem\bin\Debug\net10.0\langsystem.runtimeconfig.json
+C:\langsystem\csharp\langsystem\bin\Debug\net10.0\langsystem.dll
+C:\langsystem\csharp\langsystem\bin\Debug\net10.0\langsystem.pdb
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.GeneratedMSBuildEditorConfig.editorconfig
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.AssemblyInfoInputs.cache
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.AssemblyInfo.cs
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.csproj.CoreCompileInputs.cache
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.dll
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\refint\langsystem.dll
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.pdb
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\langsystem.genruntimeconfig.cache
+C:\langsystem\csharp\langsystem\obj\Debug\net10.0\ref\langsystem.dll

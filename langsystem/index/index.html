@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Language Translator</title>
+  <meta name="description" content="Free translator powered by LibreTranslate — 60+ languages, no API key needed." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f5f4f0; --surface: #fff; --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22); --text: #1a1918; --muted: #6b6966;
+      --hint: #a09d99; --accent: #1a1918; --accent-fg: #fff;
+      --success: #1d9e75; --error: #d85a30; --info: #185fa5;
+      --r-md: 8px; --r-lg: 12px;
+      --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1b19; --surface: #262521; --border: rgba(255,255,255,0.10);
+        --border-md: rgba(255,255,255,0.20); --text: #f0ede8; --muted: #9b9892;
+        --hint: #6a6760; --accent: #f0ede8; --accent-fg: #1c1b19;
+        --success: #4cc49a; --error: #f0834f; --info: #5da4e8;
+      }
+    }
+    body { font-family: var(--font); background: var(--bg); color: var(--text);
+           min-height: 100vh; padding: 2.5rem 1rem 4rem; }
+    .app { max-width: 900px; margin: 0 auto; }
+    .header { text-align: center; margin-bottom: 2rem; }
+    .header h1 { font-size: 24px; font-weight: 500; margin-bottom: 6px; }
+    .header p  { font-size: 14px; color: var(--muted); }
+    /* Language bar */
+    .lang-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .lang-bar select {
+      flex: 1; height: 38px; font-size: 14px; font-family: var(--font);
+      border: 0.5px solid var(--border-md); border-radius: var(--r-md);
+      padding: 0 10px; background: var(--surface); color: var(--text); cursor: pointer;
+    }
+    .lang-bar select:focus { outline: none; border-color: var(--info); }
+    .swap-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 0.5px solid var(--border-md); background: var(--surface);
+      color: var(--muted); cursor: pointer; display: flex;
+      align-items: center; justify-content: center; font-size: 18px;
+      flex-shrink: 0; transition: background .15s;
+    }
+    .swap-btn:hover { background: var(--bg); }
+    /* Panels */
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 580px) { .panels { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 0.5px solid var(--border);
+      border-radius: var(--r-lg); padding: 1rem 1.25rem;
+      display: flex; flex-direction: column; gap: 8px; min-height: 230px;
+    }
+    .panel-label { font-size: 11px; font-weight: 500; color: var(--hint);
+                   text-transform: uppercase; letter-spacing: .06em; }
+    textarea {
+      flex: 1; min-height: 150px; resize: none; border: none; outline: none;
+      font-size: 15px; color: var(--text); background: transparent;
+      line-height: 1.65; font-family: var(--font);
+    }
+    textarea::placeholder { color: var(--hint); }
+    .panel-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 0.5px solid var(--border); padding-top: 8px; margin-top: auto;
+    }
+    .char-count { font-size: 12px; color: var(--hint); }
+    .icon-btn {
+      background: none; border: none; cursor: pointer; color: var(--muted);
+      font-size: 16px; padding: 4px 7px; border-radius: 6px; transition: background .15s;
+    }
+    .icon-btn:hover { background: var(--bg); }
+    .output-area {
+      flex: 1; min-height: 150px; font-size: 15px; color: var(--text);
+      line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    }
+    .output-area.placeholder { color: var(--hint); }
+    /* Translate button */
+    .translate-btn {
+      width: 100%; height: 42px; background: var(--accent); color: var(--accent-fg);
+      border: none; border-radius: var(--r-md); font-size: 14px; font-weight: 500;
+      font-family: var(--font); cursor: pointer; margin-top: 12px; transition: opacity .15s;
+    }
+    .translate-btn:hover:not(:disabled) { opacity: .82; }
+    .translate-btn:disabled { opacity: .38; cursor: not-allowed; }
+    /* Status */
+    .status { font-size: 13px; color: var(--muted); text-align: center;
+              margin-top: 8px; min-height: 20px; }
+    .status.error   { color: var(--error); }
+    .status.success { color: var(--success); }
+    .detect-badge { font-size: 12px; color: var(--info); font-weight: 500; }
+    /* Spinner */
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.3); border-top-color: var(--accent-fg);
+      border-radius: 50%; animation: spin .65s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* History */
+    .history-section { margin-top: 2rem; }
+    .history-section h2 { font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+    .history-list { display: flex; flex-direction: column; gap: 8px; }
+    .history-item {
+      background: var(--surface); border: 0.5px solid var(--border);
+      border-radius: var(--r-md); padding: .7rem 1rem; cursor: pointer; transition: border-color .15s;
+    }
+    .history-item:hover { border-color: var(--border-md); }
+    .history-langs { font-size: 11px; color: var(--hint); margin-bottom: 3px; }
+    .history-pair  { display: flex; gap: 8px; font-size: 13px; color: var(--muted); overflow: hidden; }
+    .history-pair span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; }
+    /* Footer */
+    .footer { text-align: center; margin-top: 3rem; font-size: 12px; color: var(--hint); }
+    .footer a { color: var(--info); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    kbd { font-size: 11px; border: 0.5px solid var(--border-md); border-radius: 4px; padding: 1px 5px; }
+    /* Backend tabs */
+    .tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 5px 14px; font-size: 13px; font-family: var(--font);
+      border: 0.5px solid var(--border-md); border-radius: 20px;
+      background: var(--surface); color: var(--muted); cursor: pointer; transition: all .15s;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+    .tab-label { font-size: 11px; color: var(--hint); margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <h1>Language translator</h1>
+    <p>Powered by LibreTranslate &mdash; free, open source, 60+ languages</p>
+  </header>
+
+  <!-- Backend selector -->
+  <div class="tab-label">Backend</div>
+  <div class="tabs">
+    <button class="tab-btn active" data-backend="js">JavaScript (direct)</button>
+    <button class="tab-btn" data-backend="php">PHP proxy</button>
+    <button class="tab-btn" data-backend="csharp">C# / ASP.NET</button>
+  </div>
+
+  <!-- Language bar -->
+  <div class="lang-bar">
+    <select id="srcLang" aria-label="Source language"></select>
+    <button class="swap-btn" id="swapBtn" title="Swap languages">&#8644;</button>
+    <select id="tgtLang" aria-label="Target language"></select>
+  </div>
+
+  <!-- Panels -->
+  <div class="panels">
+    <div class="panel">
+      <span class="panel-label">Source text</span>
+      <textarea id="srcText" placeholder="Type or paste text here…"
+                maxlength="5000" aria-label="Source text" spellcheck="true"></textarea>
+      <div class="panel-footer">
+        <span class="char-count" id="charCount">0 / 5000</span>
+        <div style="display:flex;gap:4px">
+          <button class="icon-btn" id="clearBtn" title="Clear">✕</button>
+          <button class="icon-btn" id="copySrcBtn" title="Copy source">⎘</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <span class="panel-label">Translation</span>
+      <div class="output-area placeholder" id="output"
+           aria-live="polite" aria-label="Translation output">Translation will appear here…</div>
+      <div class="panel-footer">
+        <span class="detect-badge" id="detectedLang"></span>
+        <div style="display:flex;gap:4px">
+          <button class="icon-btn" id="copyOutBtn" title="Copy translation">⎘</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="translate-btn" id="translateBtn">Translate</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+
+  <section class="history-section" id="historySection" style="display:none">
+    <h2>Recent translations</h2>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <footer class="footer">
+    <p>
+      API by <a href="https://libretranslate.com" target="_blank" rel="noopener">LibreTranslate</a>
+      &mdash; No API key required &mdash; Press <kbd>Ctrl+Enter</kbd> to translate
+    </p>
+  </footer>
+</div>
+
+<!-- JavaScript module -->
+<script type="module" src="js/translator.js"></script>
+</body>
+</html>
